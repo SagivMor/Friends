@@ -21,6 +21,20 @@ export function ContactCard({ contact, locale, onContacted, onEdit }: Props) {
   const circle = getCircleConfig(circles, contact.circle);
   const daysSince = daysBetween(contact.lastContactedAt);
   const status = getContactStatus(daysSince, circle.frequencyDays) as keyof typeof statusProps;
+  const daysLeft = circle.frequencyDays - daysSince;
+  const timingLabel =
+    locale === 'he'
+      ? daysLeft < 0
+        ? `עברו ${daysSince} ימים מתוך ${circle.frequencyDays} - איחור ${Math.abs(daysLeft)}`
+        : daysLeft === 0
+          ? `עברו ${daysSince} ימים מתוך ${circle.frequencyDays} - צריך היום`
+          : `עברו ${daysSince} ימים מתוך ${circle.frequencyDays} - נשארו ${daysLeft}`
+      : daysLeft < 0
+        ? `${daysSince} of ${circle.frequencyDays} days - ${Math.abs(daysLeft)} late`
+        : daysLeft === 0
+          ? `${daysSince} of ${circle.frequencyDays} days - due today`
+          : `${daysSince} of ${circle.frequencyDays} days - ${daysLeft} left`;
+
   return (
     <article className="group rounded-3xl border border-slate-200 bg-white p-5 shadow-soft transition hover:-translate-y-1 hover:shadow-xl">
       <div className="flex items-start gap-4">
@@ -41,6 +55,9 @@ export function ContactCard({ contact, locale, onContacted, onEdit }: Props) {
         <span className={`rounded-full px-3 py-1 text-xs font-semibold ${statusProps[status].className}`}>
           {t(locale, statusProps[status].labelKey)}
         </span>
+      </div>
+      <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
+        {timingLabel}
       </div>
       <p className="mt-4 text-sm leading-6 text-slate-600">{contact.notes || t(locale, 'noNotes')}</p>
       <div className="mt-5 flex flex-wrap items-center gap-3">
